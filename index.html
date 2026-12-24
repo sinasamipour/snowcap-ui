@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>snowcap-ui — Calm Snowfall & Pure-Vector SVG Snow Caps for UI Buttons</title>
+  <meta name="description" content="Zero-dependency calm vertical snowfall and crisp pure-vector SVG snow caps that adapt to any button's real border-radius and accumulate naturally.">
+  <link rel="stylesheet" href="./dist/snowcap-ui.css">
+  <script>
+    // Optional deterministic virtual-clock hook (completely dormant unless ?t=<seconds> > 0)
+    (function () {
+      const params = new URLSearchParams(window.location.search);
+      const simSeconds = parseFloat(params.get('t') || '0');
+      if (!(simSeconds > 0)) return;
+      let virtualTime = 1000;
+      let nextId = 1;
+      let rafQueue = [];
+      let fastForwarded = false;
+      performance.now = function () { return virtualTime; };
+      window.requestAnimationFrame = function (cb) {
+        const id = nextId++;
+        rafQueue.push({ id: id, cb: cb });
+        if (!fastForwarded) {
+          fastForwarded = true;
+          setTimeout(function () {
+            const dtMs = 33.333;
+            const steps = Math.min(2400, Math.round((simSeconds * 1000) / dtMs));
+            for (let s = 0; s < steps; s++) {
+              virtualTime += dtMs;
+              const batch = rafQueue;
+              rafQueue = [];
+              for (let i = 0; i < batch.length; i++) batch[i].cb(virtualTime);
+            }
+          }, 60);
+        }
+        return id;
+      };
+      window.cancelAnimationFrame = function (id) {
+        rafQueue = rafQueue.filter(function (entry) { return entry.id !== id; });
+      };
+    })();
+  </script>
+  <style>
+    :root {
+      --accent: #ff5e49;
+      --bg: #141210;
+      --bg-card: #1d1a18;
+      --bg-elevated: #26221f;
+      --border: #3a3430;
+      --border-subtle: rgba(255, 255, 255, 0.06);
+      --text: #fafaf9;
+      --text-muted: #a6a09b;
+      --btn-text: #141210;
+      --btn-hover-bg: #f2f2f2;
+      --btn-hover-text: #0c0a09;
+      --btn-hover-shadow: 0 0 36px rgba(255, 255, 255, 0.42);
+      --code-bg: #12100e;
+      --dot-color: rgba(255, 255, 255, 0.075);
+      --snowcap-toggle-bg: #1d1a18;
+      --snowcap-toggle-bg-hover: #26221f;
+      --snowcap-toggle-border: #3a3430;
+      --snowcap-toggle-color: #d9d9d9;
+      --snowcap-toggle-accent: var(--accent);
+      --snowcap-tooltip-bg: #26221f;
+      --snowcap-tooltip-color: #f5f5f4;
+    }
+
+    [data-theme="light"] {
+      --bg: #f4f2ef;
+      --bg-card: #ffffff;
+      --bg-elevated: #ebe7e1;
+      --border: #d6d0c8;
+      --border-subtle: rgba(20, 18, 16, 0.07);
+      --text: #1c1917;
+      --text-muted: #57534e;
+      --btn-hover-bg: #1c1917;
+      --btn-hover-text: #fafaf9;
+      --btn-hover-shadow: 0 14px 32px rgba(20, 18, 16, 0.18);
+      --code-bg: #1a1816;
+      --dot-color: rgba(20, 18, 16, 0.09);
+      --snowcap-toggle-bg: #ffffff;
+      --snowcap-toggle-bg-hover: #f0ede8;
+      --snowcap-toggle-border: #d6d0c8;
+      --snowcap-toggle-color: #292524;
+      --snowcap-tooltip-bg: #1c1917;
+      --snowcap-tooltip-color: #fafaf9;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      color: var(--text);
+      background-color: var(--bg);
+      background-image: radial-gradient(var(--dot-color) 1.1px, transparent 1.1px);
+      background-size: 32px 32px;
+      line-height: 1.6;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    a {
+      color: inherit;
+    }
+
+    .page {
+      max-width: 66rem;
+      margin: 0 auto;
+      padding: 1.25rem 1.5rem 5rem;
+    }
+
+    /* Top bar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.75rem 1.125rem;
+      border-radius: 1.25rem;
+      background: color-mix(in srgb, var(--bg-card) 88%, transparent);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      margin-bottom: 3rem;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.625rem;
+      text-decoration: none;
+      font-weight: 800;
+      font-size: 1rem;
+      letter-spacing: -0.02em;
+    }
+
+    .brand__mark {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 2rem;
+      height: 2rem;
+      border-radius: 0.625rem;
+      background: var(--accent);
+      color: #141210;
+      flex-shrink: 0;
+    }
+
+    .brand__mark svg {
+      width: 1.125rem;
+      height: 1.125rem;
+    }
+
+    .topbar__links {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .nav-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.375rem;
+      padding: 0.4375rem 0.75rem;
+      border-radius: 0.625rem;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .nav-pill:hover,
+    .nav-pill:focus-visible {
+      color: var(--text);
+      background: var(--bg-elevated);
+      border-color: var(--border);
+      outline: none;
+    }
+
+    .nav-pill svg {
+      width: 0.9375rem;
+      height: 0.9375rem;
+    }
+
+    /* Hero */
+    .hero {
+      text-align: center;
+      max-width: 44rem;
+      margin: 0 auto 3rem;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.3125rem 0.875rem;
+      border-radius: 9999px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      font-weight: 600;
+      margin-bottom: 1.25rem;
+    }
+
+    .badge__dot {
+      width: 0.5rem;
+      height: 0.5rem;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    .hero__title {
+      margin: 0 0 0.875rem;
+      font-size: clamp(2.125rem, 5vw, 3.25rem);
+      font-weight: 800;
+      line-height: 1.12;
+      letter-spacing: -0.03em;
+    }
+
+    .hero__desc {
+      margin: 0 auto 2.5rem;
+      max-width: 35rem;
+      font-size: 1rem;
+      color: var(--text-muted);
+      line-height: 1.7;
+    }
+
+    .hero__actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1.125rem;
+      flex-wrap: wrap;
+    }
+
+    /* Demo button base */
+    .demo-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.9375rem 1.875rem;
+      border-radius: 1.25rem;
+      border: none;
+      background-color: var(--accent);
+      color: var(--btn-text);
+      font-family: inherit;
+      font-size: 0.9375rem;
+      font-weight: 700;
+      line-height: 1.4;
+      text-decoration: none;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.2);
+      transition: background-color 0.25s ease, color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .demo-btn:hover,
+    .demo-btn:focus-visible {
+      background-color: var(--btn-hover-bg);
+      color: var(--btn-hover-text);
+      box-shadow: var(--btn-hover-shadow);
+      outline: none;
+    }
+
+    .demo-btn--dark {
+      background-color: var(--bg-card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.14);
+    }
+
+    .demo-btn--compact {
+      padding: 0.6875rem 1.25rem;
+      border-radius: 1rem;
+      font-size: 0.875rem;
+    }
+
+    .demo-btn--squircle {
+      padding: 0.75rem 1.375rem;
+      border-radius: 0.75rem;
+      font-size: 0.875rem;
+    }
+
+    .demo-btn--wide {
+      width: 100%;
+      padding: 1rem 1.5rem;
+      border-radius: 1.25rem;
+      font-size: 0.9375rem;
+    }
+
+    .demo-btn--ghost {
+      background-color: transparent;
+      color: var(--text-muted);
+      border: 1px dashed var(--border);
+      box-shadow: none;
+    }
+
+    .demo-btn--ghost:hover,
+    .demo-btn--ghost:focus-visible {
+      background-color: var(--bg-elevated);
+      color: var(--text);
+      box-shadow: none;
+    }
+
+    /* Interactive playground bar */
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem 1.5rem;
+      padding: 1rem 1.25rem;
+      border-radius: 1.25rem;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      margin-bottom: 2.25rem;
+    }
+
+    .control-group {
+      display: flex;
+      align-items: center;
+      gap: 0.625rem;
+      flex-wrap: wrap;
+    }
+
+    .control-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+
+    .swatch {
+      width: 1.5rem;
+      height: 1.5rem;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      cursor: pointer;
+      padding: 0;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .swatch.is-active {
+      box-shadow: 0 0 0 2px var(--bg-card), 0 0 0 4px var(--text);
+    }
+
+    .seg {
+      display: inline-flex;
+      padding: 0.1875rem;
+      border-radius: 0.625rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+    }
+
+    .seg__btn {
+      padding: 0.3125rem 0.6875rem;
+      border: none;
+      border-radius: 0.4375rem;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .seg__btn.is-active {
+      background: var(--bg-elevated);
+      color: var(--text);
+    }
+
+    .ctrl-btn {
+      padding: 0.375rem 0.75rem;
+      border-radius: 0.625rem;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .ctrl-btn:hover,
+    .ctrl-btn:focus-visible {
+      border-color: var(--accent);
+      background: var(--bg-elevated);
+      outline: none;
+    }
+
+    /* Showcase grid */
+    .section-label {
+      margin: 0 0 1.25rem;
+      font-size: 0.8125rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+    }
+
+    .showcase-card {
+      padding: 2.75rem 1.75rem 2rem;
+      border-radius: 1.5rem;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      margin-bottom: 2.5rem;
+    }
+
+    .showcase-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 2.75rem 1.5rem;
+      align-items: center;
+      justify-items: center;
+    }
+
+    @media (max-width: 48rem) {
+      .showcase-grid {
+        grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+      }
+    }
+
+    .showcase-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.75rem;
+      width: 100%;
+    }
+
+    .showcase-item__caption {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    .wide-row {
+      margin-top: 2.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      align-items: center;
+    }
+
+    /* Code tabs */
+    .code-card {
+      border-radius: 1.25rem;
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      margin-bottom: 3rem;
+    }
+
+    .code-card__head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.625rem 1rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      flex-wrap: wrap;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 0.25rem;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      padding: 0.375rem 0.75rem;
+      border: none;
+      border-radius: 0.5rem;
+      background: transparent;
+      color: #a6a09b;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .tab-btn.is-active {
+      background: rgba(255, 255, 255, 0.1);
+      color: #fafaf9;
+    }
+
+    .copy-btn {
+      padding: 0.3125rem 0.6875rem;
+      border-radius: 0.5rem;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.04);
+      color: #d9d9d9;
+      font-family: inherit;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .copy-btn:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+    }
+
+    .code-card pre {
+      margin: 0;
+      padding: 1.25rem 1.25rem 1.375rem;
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.8125rem;
+      line-height: 1.65;
+      color: #e7e5e4;
+    }
+
+    .code-pane {
+      display: none;
+    }
+
+    .code-pane.is-active {
+      display: block;
+    }
+
+    .footer {
+      text-align: center;
+      font-size: 0.8125rem;
+      color: var(--text-muted);
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .footer a {
+      color: var(--text);
+      text-decoration: none;
+      border-bottom: 1px solid var(--border);
+    }
+
+    @media (max-width: 42rem) {
+      .topbar {
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+
+      .controls {
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <a class="brand" href="#">
+        <span class="brand__mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2v20M2 12h20M4.93 4.93l14.14 14.14M19.07 4.93 4.93 19.07"/>
+          </svg>
+        </span>
+        <span>snowcap-ui</span>
+      </a>
+
+      <nav class="topbar__links" aria-label="Links">
+        <a class="nav-pill" href="README.md">README (EN)</a>
+        <a class="nav-pill" href="README.fa.md">فارسی</a>
+        <button type="button" class="nav-pill" id="theme-toggle" aria-label="Toggle color theme">Light Mode</button>
+        <a class="nav-pill" href="https://github.com/sinasamipour/snowcap-ui" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z"/>
+          </svg>
+          <span>GitHub</span>
+        </a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="badge">
+        <span class="badge__dot" aria-hidden="true"></span>
+        <span>Zero Dependencies · ~10 KB gzip · Pure SVG</span>
+      </div>
+      <h1 class="hero__title">Natural snow caps for your UI buttons.</h1>
+      <p class="hero__desc">
+        Calm, windless vertical snowfall paired with razor-sharp inline SVG snow caps that conform to every button's real <code>border-radius</code>, never repeat across siblings, and stay clean on hover.
+      </p>
+      <div class="hero__actions">
+        <a href="#playground" class="demo-btn" data-snowcap>Explore Playground</a>
+        <a href="https://github.com/sinasamipour/snowcap-ui" target="_blank" rel="noopener noreferrer" class="demo-btn demo-btn--dark" data-snowcap>View on GitHub</a>
+      </div>
+    </section>
+
+    <section id="playground" class="controls" aria-label="Interactive playground controls">
+      <div class="control-group">
+        <span class="control-label">Accent</span>
+        <button type="button" class="swatch is-active" style="background:#ff5e49" data-color="#ff5e49" aria-label="Coral accent"></button>
+        <button type="button" class="swatch" style="background:#ffbe00" data-color="#ffbe00" aria-label="Amber accent"></button>
+        <button type="button" class="swatch" style="background:#ffd9a0" data-color="#ffd9a0" aria-label="Sand accent"></button>
+        <button type="button" class="swatch" style="background:#38bdf8" data-color="#38bdf8" aria-label="Sky accent"></button>
+        <button type="button" class="swatch" style="background:#10b981" data-color="#10b981" aria-label="Emerald accent"></button>
+        <button type="button" class="swatch" style="background:#a855f7" data-color="#a855f7" aria-label="Violet accent"></button>
+      </div>
+
+      <div class="control-group">
+        <span class="control-label">Density</span>
+        <div class="seg" role="group" aria-label="Snow density presets">
+          <button type="button" class="seg__btn" data-density="light">Light</button>
+          <button type="button" class="seg__btn is-active" data-density="balanced">Balanced</button>
+          <button type="button" class="seg__btn" data-density="heavy">Heavy</button>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <button type="button" class="ctrl-btn" id="btn-reset">Reset Snow</button>
+        <button type="button" class="ctrl-btn" id="btn-toggle-snow">Pause / Resume</button>
+        <button type="button" class="ctrl-btn" id="btn-add-dynamic">+ Dynamic Button</button>
+      </div>
+    </section>
+
+    <h2 class="section-label">Multi-Radius & Non-Repetitive Showcase</h2>
+    <section class="showcase-card">
+      <div class="showcase-grid" id="showcase-grid">
+        <div class="showcase-item">
+          <button type="button" class="demo-btn" data-snowcap>Get Started</button>
+          <span class="showcase-item__caption">radius: 20px</span>
+        </div>
+
+        <div class="showcase-item">
+          <button type="button" class="demo-btn" data-snowcap>View Course</button>
+          <span class="showcase-item__caption">unique profile A</span>
+        </div>
+
+        <div class="showcase-item">
+          <button type="button" class="demo-btn" data-snowcap>View Course</button>
+          <span class="showcase-item__caption">unique profile B</span>
+        </div>
+
+        <div class="showcase-item">
+          <button type="button" class="demo-btn demo-btn--compact" data-snowcap>Compact CTA</button>
+          <span class="showcase-item__caption">radius: 16px</span>
+        </div>
+
+        <div class="showcase-item">
+          <button type="button" class="demo-btn demo-btn--squircle" data-snowcap>Squircle</button>
+          <span class="showcase-item__caption">radius: 12px</span>
+        </div>
+
+        <div class="showcase-item">
+          <button type="button" class="demo-btn demo-btn--ghost" data-snowcap data-snowcap-ignore>Excluded Button</button>
+          <span class="showcase-item__caption">data-snowcap-ignore</span>
+        </div>
+      </div>
+
+      <div class="wide-row">
+        <button type="button" class="demo-btn demo-btn--wide" data-snowcap>Complete Checkout</button>
+        <span class="showcase-item__caption">full-width button — adapts via ResizeObserver</span>
+      </div>
+    </section>
+
+    <h2 class="section-label">Quick Start</h2>
+    <section class="code-card">
+      <div class="code-card__head">
+        <div class="tabs" role="tablist">
+          <button type="button" class="tab-btn is-active" data-tab="cdn">HTML / CDN</button>
+          <button type="button" class="tab-btn" data-tab="esm">npm / ESM</button>
+          <button type="button" class="tab-btn" data-tab="react">React</button>
+          <button type="button" class="tab-btn" data-tab="wp">WordPress</button>
+        </div>
+        <button type="button" class="copy-btn" id="copy-code">Copy</button>
+      </div>
+
+      <div class="code-pane is-active" data-pane="cdn"><pre><code>&lt;link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/snowcap-ui/dist/snowcap-ui.css"&gt;
+&lt;script src="https://cdn.jsdelivr.net/npm/snowcap-ui/dist/snowcap-ui.umd.js" defer&gt;&lt;/script&gt;
+
+&lt;button class="btn-primary" data-snowcap&gt;Get Started&lt;/button&gt;
+
+&lt;script&gt;
+  window.addEventListener('DOMContentLoaded', () =&gt; {
+    SnowcapUI.init({
+      targets: '[data-snowcap], .btn-primary',
+      exclude: '[role="dialog"], [data-snowcap-ignore]'
+    });
+  });
+&lt;/script&gt;</code></pre></div>
+
+      <div class="code-pane" data-pane="esm"><pre><code>import { createSnowcap } from 'snowcap-ui';
+import 'snowcap-ui/style.css';
+
+const snow = createSnowcap({
+  targets: '[data-snowcap], .btn-primary',
+  density: { mobile: 74, tablet: 108, desktop: 148 },
+  snowColor: '#ffffff'
+});
+
+// Full runtime control:
+// snow.pause();
+// snow.resume();
+// snow.resetCaps();
+// snow.setOptions({ density: { mobile: 40, tablet: 60, desktop: 80 } });
+// snow.destroy();</code></pre></div>
+
+      <div class="code-pane" data-pane="react"><pre><code>import { useEffect } from 'react';
+import { createSnowcap } from 'snowcap-ui';
+import 'snowcap-ui/style.css';
+
+export function SnowLayer() {
+  useEffect(() =&gt; {
+    const snow = createSnowcap({ targets: '[data-snowcap]' });
+    return () =&gt; snow.destroy();
+  }, []);
+
+  return null;
+}</code></pre></div>
+
+      <div class="code-pane" data-pane="wp"><pre><code>wp_enqueue_style(
+  'snowcap-ui',
+  get_template_directory_uri() . '/assets/css/snowcap-ui.css',
+  array(),
+  '1.0.0'
+);
+wp_enqueue_script(
+  'snowcap-ui',
+  get_template_directory_uri() . '/assets/js/snowcap-ui.umd.js',
+  array(),
+  '1.0.0',
+  array( 'in_footer' =&gt; true, 'strategy' =&gt; 'defer' )
+);</code></pre></div>
+    </section>
+
+    <footer class="footer">
+      Built by <a href="https://github.com/sinasamipour" target="_blank" rel="noopener noreferrer">Sina Samipour</a> · MIT License · <a href="README.fa.md">مستندات فارسی</a>
+    </footer>
+  </div>
+
+  <script src="./dist/snowcap-ui.umd.js"></script>
+  <script>
+    (function () {
+      const snow = window.SnowcapUI.init({
+        targets: '[data-snowcap]',
+        exclude: '[role="dialog"], [data-snowcap-ignore]',
+        density: { mobile: 74, tablet: 108, desktop: 148 },
+        storageKey: 'snowcap_demo_paused'
+      });
+
+      // Accent swatches
+      document.querySelectorAll('.swatch').forEach(function (sw) {
+        sw.addEventListener('click', function () {
+          document.querySelectorAll('.swatch').forEach(function (s) { s.classList.remove('is-active'); });
+          sw.classList.add('is-active');
+          document.documentElement.style.setProperty('--accent', sw.getAttribute('data-color'));
+        });
+      });
+
+      // Density presets
+      const DENSITY_MAP = {
+        light: { mobile: 38, tablet: 56, desktop: 78 },
+        balanced: { mobile: 74, tablet: 108, desktop: 148 },
+        heavy: { mobile: 115, tablet: 165, desktop: 230 }
+      };
+      document.querySelectorAll('[data-density]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          document.querySelectorAll('[data-density]').forEach(function (b) { b.classList.remove('is-active'); });
+          btn.classList.add('is-active');
+          snow.setOptions({ density: DENSITY_MAP[btn.getAttribute('data-density')] });
+        });
+      });
+
+      // Action controls
+      document.getElementById('btn-reset').addEventListener('click', function () {
+        snow.resetCaps();
+      });
+      document.getElementById('btn-toggle-snow').addEventListener('click', function () {
+        snow.toggle();
+      });
+
+      let dynCount = 0;
+      document.getElementById('btn-add-dynamic').addEventListener('click', function () {
+        dynCount++;
+        const wrap = document.createElement('div');
+        wrap.className = 'showcase-item';
+        wrap.innerHTML =
+          '<button type="button" class="demo-btn demo-btn--compact" data-snowcap>Dynamic #' + dynCount + '</button>' +
+          '<span class="showcase-item__caption">auto-detected</span>';
+        document.getElementById('showcase-grid').appendChild(wrap);
+      });
+
+      // Theme toggle (dark <-> light)
+      const themeBtn = document.getElementById('theme-toggle');
+      themeBtn.addEventListener('click', function () {
+        const html = document.documentElement;
+        const next = html.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+        html.setAttribute('data-theme', next);
+        themeBtn.textContent = next === 'light' ? 'Dark Mode' : 'Light Mode';
+        // Switch snow to soft frost slate on light bg for crisp visibility
+        snow.setOptions({ snowColor: next === 'light' ? '#ffffff' : '#ffffff' });
+      });
+
+      // Code tabs & copy button
+      document.querySelectorAll('.tab-btn').forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          const target = tab.getAttribute('data-tab');
+          document.querySelectorAll('.tab-btn').forEach(function (t) { t.classList.remove('is-active'); });
+          document.querySelectorAll('.code-pane').forEach(function (p) { p.classList.remove('is-active'); });
+          tab.classList.add('is-active');
+          document.querySelector('.code-pane[data-pane="' + target + '"]').classList.add('is-active');
+        });
+      });
+
+      const copyBtn = document.getElementById('copy-code');
+      copyBtn.addEventListener('click', function () {
+        const activeCode = document.querySelector('.code-pane.is-active code');
+        if (!activeCode || !navigator.clipboard) return;
+        navigator.clipboard.writeText(activeCode.textContent).then(function () {
+          copyBtn.textContent = 'Copied!';
+          setTimeout(function () { copyBtn.textContent = 'Copy'; }, 1500);
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

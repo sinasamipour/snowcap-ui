@@ -1,0 +1,48 @@
+{
+  "name": "snowcap-ui",
+  "version": "1.0.0",
+  "description": "Zero-dependency calm vertical snowfall with crisp pure-vector SVG snow caps that fit any button's real border-radius and accumulate naturally.",
+  "license": "MIT",
+  "author": "Sina Samipour",
+  "homepage": "https://sinasamipour.github.io/snowcap-ui/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/sinasamipour/snowcap-ui.git"
+  },
+  "bugs": {
+    "url": "https://github.com/sinasamipour/snowcap-ui/issues"
+  },
+  "keywords": [
+    "snow",
+    "snowfall",
+    "christmas",
+    "winter",
+    "svg",
+    "buttons",
+    "ui",
+    "animation",
+    "zero-dependency",
+    "vanilla-js"
+  ],
+  "main": "./dist/snowcap-ui.umd.js",
+  "module": "./dist/snowcap-ui.esm.js",
+  "exports": {
+    ".": {
+      "import": "./dist/snowcap-ui.esm.js",
+      "require": "./dist/snowcap-ui.umd.js",
+      "default": "./dist/snowcap-ui.esm.js"
+    },
+    "./style.css": "./dist/snowcap-ui.css",
+    "./dist/*": "./dist/*"
+  },
+  "files": [
+    "dist",
+    "src",
+    "README.md",
+    "README.fa.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "node scripts/build.mjs"
+  }
+}
