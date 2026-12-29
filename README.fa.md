@@ -10,7 +10,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-white.svg)](LICENSE)
 [![Zero Dependencies](https://img.shields.io/badge/dependencies-0-brightgreen.svg)](#ویژگیهای-کلیدی)
-[![Gzip Size](https://img.shields.io/badge/gzip-~10_KB-blue.svg)](#ویژگیهای-کلیدی)
+[![Gzip Size](https://img.shields.io/badge/gzip-~11_KB-blue.svg)](#ویژگیهای-کلیدی)
 
 <br>
 
@@ -27,7 +27,7 @@
 - **یکتا و ثابت در هر ریلود:** با توزیع زاویه طلایی (`Golden Angle`) هیچ دو دکمه کناری شبیه هم نمی‌شوند، اما با ریلود صفحه الگوی اولیه هر دکمه کاملاً ثابت می‌ماند.
 - **انباشتگی زنده و طبیعی:** بارش آرام و بدون باد در ۴ عمق، روی دکمه‌ها می‌نشیند، با فرمول زاویه سقوط نرم پخش می‌شود، تا سقف مشخص متوقف می‌شود و روی `hover` یا کلیک ناپدید نمی‌شود.
 - **آماده برای AJAX و SPA:** با `MutationObserver` دکمه‌های اضافه‌شده در لحظه (مثل سبد خرید/تسویه حساب و کامپوننت‌های React) را خودکار تشخیص می‌دهد و متد `destroy()` همه منابع را تمیز پاک می‌کند.
-- **بسیار سبک و بهینه:** صفر وابستگی خارجی، حدود `10 KB` فشرده (`gzip`)، اسپرایت‌های پیش‌رندر شده، بدون `ctx.save()`/`ctx.restore()` داخل حلقه، بدون خواندن `getBoundingClientRect()` در هر فریم و توقف کامل CPU (`0%`) در حالت توقف یا تب پس‌زمینه.
+- **بسیار سبک و بهینه:** صفر وابستگی خارجی، حدود `11 KB` فشرده (`gzip`)، اسپرایت‌های پیش‌رندر شده، بدون `ctx.save()`/`ctx.restore()` داخل حلقه، بدون خواندن `getBoundingClientRect()` در هر فریم و توقف کامل CPU (`0%`) در حالت توقف یا تب پس‌زمینه.
 - **دسترس‌پذیری کامل:** دکمه توقف/ادامه مطابق `WCAG 2.2.2` با ذخیره وضعیت در `localStorage` و پشتیبانی کامل از `prefers-reduced-motion: reduce`.
 - **سازگار با GSAP (اختیاری):** در صورت وجود `gsap.ticker` و `ScrollSmoother` خودکار با آن‌ها هماهنگ می‌شود و بدون آن‌ها با `requestAnimationFrame` بومی کار می‌کند.
 
@@ -40,8 +40,8 @@
 <div dir="ltr">
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/snowcap-ui/dist/snowcap-ui.css">
-<script src="https://cdn.jsdelivr.net/npm/snowcap-ui/dist/snowcap-ui.umd.js" defer></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/sinasamipour/snowcap-ui@v1.0.0/dist/snowcap-ui.css">
+<script src="https://cdn.jsdelivr.net/gh/sinasamipour/snowcap-ui@v1.0.0/dist/snowcap-ui.umd.js" defer></script>
 
 <button class="btn-primary" data-snowcap>Get Started</button>
 
@@ -66,7 +66,7 @@
 <div dir="ltr">
 
 ```bash
-npm install snowcap-ui
+npm install github:sinasamipour/snowcap-ui
 ```
 
 ```js
@@ -124,6 +124,11 @@ wp_enqueue_script(
 		'in_footer' => true,
 		'strategy'  => 'defer',
 	)
+);
+
+wp_add_inline_script(
+	'snowcap-ui',
+	"window.addEventListener('DOMContentLoaded', function () { SnowcapUI.init({ targets: '[data-snowcap], .btn-primary' }); });"
 );
 ```
 
@@ -190,6 +195,15 @@ wp_enqueue_script(
 ```
 
 </div>
+
+---
+
+## نکات کاربردی و عیب‌یابی
+
+- **بریده شدن برف بالای دکمه:** کتابخانه روی خود دکمه `overflow: visible` می‌گذارد، اما اگر والد آن (مثل کارت، هدر یا اسلایدر) دارای `overflow: hidden` باشد، کلاهک بالای دکمه بریده می‌شود. مقدار والد را به `overflow: visible` تغییر دهید یا حداقل `26px` فضای خالی بالا (`padding-top`) در نظر بگیرید.
+- **سایت‌های با پس‌زمینه روشن:** برف خالص `#ffffff` روی تم‌های تیره و دکمه‌های رنگی بسیار تمیز دیده می‌شود. اگر در صفحه سفید بارش برف کم‌رنگ به نظر می‌رسد، می‌توانید با گزینه `snowColor: '#e2e8f0'` رنگ یخی ملایم بدهید یا روی دکمه‌های رنگی متمرکز شوید.
+- **حذف برف از دکمه‌ها یا مودال‌های خاص:** کافی است روی دکمه یا کانتینر والد ویژگی `data-snowcap-ignore` بگذارید یا سلکتور دلخواه را به گزینه `exclude` بدهید.
+- **پشتیبانی از TypeScript:** فایل تایپ کامل (`dist/snowcap-ui.d.ts`) همراه پکیج ارائه می‌شود و در `package.json` معرفی شده است؛ بنابراین بدون نیاز به نصب هیچ `@types/*` جداگانه‌ای، autocomplete و type-checking خودکار فعال است.
 
 ---
 

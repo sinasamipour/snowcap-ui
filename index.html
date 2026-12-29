@@ -574,8 +574,8 @@
       </a>
 
       <nav class="topbar__links" aria-label="Links">
-        <a class="nav-pill" href="README.md">README (EN)</a>
-        <a class="nav-pill" href="README.fa.md">فارسی</a>
+        <a class="nav-pill" href="https://github.com/sinasamipour/snowcap-ui#readme" target="_blank" rel="noopener noreferrer">README (EN)</a>
+        <a class="nav-pill" href="https://github.com/sinasamipour/snowcap-ui/blob/main/README.fa.md" target="_blank" rel="noopener noreferrer">فارسی</a>
         <button type="button" class="nav-pill" id="theme-toggle" aria-label="Toggle color theme">Light Mode</button>
         <a class="nav-pill" href="https://github.com/sinasamipour/snowcap-ui" target="_blank" rel="noopener noreferrer">
           <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -589,7 +589,7 @@
     <section class="hero">
       <div class="badge">
         <span class="badge__dot" aria-hidden="true"></span>
-        <span>Zero Dependencies · ~10 KB gzip · Pure SVG</span>
+        <span>Zero Dependencies · ~11 KB gzip · Pure SVG</span>
       </div>
       <h1 class="hero__title">Natural snow caps for your UI buttons.</h1>
       <p class="hero__desc">
@@ -680,8 +680,8 @@
         <button type="button" class="copy-btn" id="copy-code">Copy</button>
       </div>
 
-      <div class="code-pane is-active" data-pane="cdn"><pre><code>&lt;link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/snowcap-ui/dist/snowcap-ui.css"&gt;
-&lt;script src="https://cdn.jsdelivr.net/npm/snowcap-ui/dist/snowcap-ui.umd.js" defer&gt;&lt;/script&gt;
+      <div class="code-pane is-active" data-pane="cdn"><pre><code>&lt;link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/sinasamipour/snowcap-ui@v1.0.0/dist/snowcap-ui.css"&gt;
+&lt;script src="https://cdn.jsdelivr.net/gh/sinasamipour/snowcap-ui@v1.0.0/dist/snowcap-ui.umd.js" defer&gt;&lt;/script&gt;
 
 &lt;button class="btn-primary" data-snowcap&gt;Get Started&lt;/button&gt;
 
@@ -694,7 +694,8 @@
   });
 &lt;/script&gt;</code></pre></div>
 
-      <div class="code-pane" data-pane="esm"><pre><code>import { createSnowcap } from 'snowcap-ui';
+      <div class="code-pane" data-pane="esm"><pre><code>// Install: npm install github:sinasamipour/snowcap-ui
+import { createSnowcap } from 'snowcap-ui';
 import 'snowcap-ui/style.css';
 
 const snow = createSnowcap({
@@ -735,11 +736,15 @@ wp_enqueue_script(
   array(),
   '1.0.0',
   array( 'in_footer' =&gt; true, 'strategy' =&gt; 'defer' )
+);
+wp_add_inline_script(
+  'snowcap-ui',
+  "window.addEventListener('DOMContentLoaded', function () { SnowcapUI.init({ targets: '[data-snowcap], .btn-primary' }); });"
 );</code></pre></div>
     </section>
 
     <footer class="footer">
-      Built by <a href="https://github.com/sinasamipour" target="_blank" rel="noopener noreferrer">Sina Samipour</a> · MIT License · <a href="README.fa.md">مستندات فارسی</a>
+      Built by <a href="https://github.com/sinasamipour" target="_blank" rel="noopener noreferrer">Sina Samipour</a> · MIT License · <a href="https://github.com/sinasamipour/snowcap-ui/blob/main/README.fa.md" target="_blank" rel="noopener noreferrer">مستندات فارسی</a>
     </footer>
   </div>
 
@@ -802,8 +807,6 @@ wp_enqueue_script(
         const next = html.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
         html.setAttribute('data-theme', next);
         themeBtn.textContent = next === 'light' ? 'Dark Mode' : 'Light Mode';
-        // Switch snow to soft frost slate on light bg for crisp visibility
-        snow.setOptions({ snowColor: next === 'light' ? '#ffffff' : '#ffffff' });
       });
 
       // Code tabs & copy button

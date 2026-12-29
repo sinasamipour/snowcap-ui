@@ -26,8 +26,10 @@
   ],
   "main": "./dist/snowcap-ui.umd.js",
   "module": "./dist/snowcap-ui.esm.js",
+  "types": "./dist/snowcap-ui.d.ts",
   "exports": {
     ".": {
+      "types": "./dist/snowcap-ui.d.ts",
       "import": "./dist/snowcap-ui.esm.js",
       "require": "./dist/snowcap-ui.umd.js",
       "default": "./dist/snowcap-ui.esm.js"

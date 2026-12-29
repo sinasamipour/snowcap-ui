@@ -8,7 +8,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-white.svg)](LICENSE)
 [![Zero Dependencies](https://img.shields.io/badge/dependencies-0-brightgreen.svg)](#features)
-[![Gzip Size](https://img.shields.io/badge/gzip-~10_KB-blue.svg)](#features)
+[![Gzip Size](https://img.shields.io/badge/gzip-~11_KB-blue.svg)](#features)
 
 <br>
 
@@ -25,7 +25,7 @@
 - **Unique & deterministic per button:** Golden-angle profile variation guarantees neighboring buttons never look cloned, while remaining 100% identical across page reloads.
 - **Live physical accumulation:** Calm, windless 4-depth snowfall lands directly on buttons, relaxes via angle-of-repose smoothing, caps cleanly at a steady height, and stays undisturbed on hover/click.
 - **AJAX & SPA ready:** Built-in `MutationObserver` auto-attaches caps to dynamically inserted buttons, and `destroy()` cleans up every listener, observer, canvas, and SVG node.
-- **Performance first:** Zero dependencies, ~10 KB gzipped, pre-baked sprites, zero `ctx.save()`/`ctx.restore()` in the hot loop, dirty-flagged `getBoundingClientRect()`, and full loop halt (`0%` idle CPU) when paused or backgrounded.
+- **Performance first:** Zero dependencies, ~11 KB gzipped, pre-baked sprites, zero `ctx.save()`/`ctx.restore()` in the hot loop, dirty-flagged `getBoundingClientRect()`, and full loop halt (`0%` idle CPU) when paused or backgrounded.
 - **Accessible by default:** Includes a WCAG 2.2.2 pause/play toggle button (with `localStorage` persistence) and respects `prefers-reduced-motion: reduce`.
 - **Optional GSAP interop:** Automatically syncs with `gsap.ticker` and `ScrollSmoother` when present — works standalone with native `requestAnimationFrame` otherwise.
 
@@ -36,8 +36,8 @@
 ### 1. HTML / CDN
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/snowcap-ui/dist/snowcap-ui.css">
-<script src="https://cdn.jsdelivr.net/npm/snowcap-ui/dist/snowcap-ui.umd.js" defer></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/sinasamipour/snowcap-ui@v1.0.0/dist/snowcap-ui.css">
+<script src="https://cdn.jsdelivr.net/gh/sinasamipour/snowcap-ui@v1.0.0/dist/snowcap-ui.umd.js" defer></script>
 
 <button class="btn-primary" data-snowcap>Get Started</button>
 
@@ -54,8 +54,10 @@
 ### 2. npm / ESM
 
 ```bash
-npm install snowcap-ui
+npm install github:sinasamipour/snowcap-ui
 ```
+
+Full TypeScript declarations (`dist/snowcap-ui.d.ts`) are bundled out of the box for autocomplete and strict type-checking.
 
 ```js
 import { createSnowcap } from 'snowcap-ui';
@@ -104,6 +106,11 @@ wp_enqueue_script(
 		'in_footer' => true,
 		'strategy'  => 'defer',
 	)
+);
+
+wp_add_inline_script(
+	'snowcap-ui',
+	"window.addEventListener('DOMContentLoaded', function () { SnowcapUI.init({ targets: '[data-snowcap], .btn-primary' }); });"
 );
 ```
 
@@ -164,6 +171,15 @@ wp_enqueue_script(
   --snowcap-shadow: 0 10px 22px rgba(12, 10, 9, 0.28);
 }
 ```
+
+---
+
+## Troubleshooting & Tips
+
+- **Snow cap is clipped at the top of a button:** `snowcap-ui` sets `overflow: visible` on the target button itself, but if a parent container (such as a card, header, or carousel wrapper) has `overflow: hidden`, the cap above the button edge will be clipped. Change the wrapper to `overflow: visible` or add top padding (`padding-top: 26px`) inside the clipping container.
+- **Light-background websites:** Pure `#ffffff` snow looks crisp on dark UIs and on saturated/colored buttons over light backgrounds. If falling snow is hard to see over a plain white page, try a subtle ice tint via `snowColor: '#e2e8f0'` or target colored accent buttons.
+- **Excluding specific buttons or modals:** Add `data-snowcap-ignore` to any individual button or container (e.g. dialogs, dropdowns, sticky toolbars), or pass a custom selector via the `exclude` option.
+- **TypeScript support:** `dist/snowcap-ui.d.ts` is included and mapped via `package.json` `types` and `exports`, so TypeScript/VS Code autocomplete works automatically with zero `@types/*` packages.
 
 ---
 

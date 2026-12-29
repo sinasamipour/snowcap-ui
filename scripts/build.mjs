@@ -10,10 +10,14 @@ const distDir = path.join(rootDir, 'dist');
 
 fs.mkdirSync(distDir, { recursive: true });
 
-// 1. Copy CSS
+// 1. Copy CSS & TypeScript declarations
 const cssSrc = fs.readFileSync(path.join(srcDir, 'snowcap-ui.css'), 'utf8');
 const cssOutPath = path.join(distDir, 'snowcap-ui.css');
 fs.writeFileSync(cssOutPath, cssSrc, 'utf8');
+
+const dtsSrc = fs.readFileSync(path.join(srcDir, 'snowcap-ui.d.ts'), 'utf8');
+const dtsOutPath = path.join(distDir, 'snowcap-ui.d.ts');
+fs.writeFileSync(dtsOutPath, dtsSrc, 'utf8');
 
 // 2. Write ESM bundle
 const jsSrc = fs.readFileSync(path.join(srcDir, 'snowcap-ui.js'), 'utf8');
@@ -54,5 +58,6 @@ function report(filePath) {
 
 console.log('Built snowcap-ui successfully:');
 report(cssOutPath);
+report(dtsOutPath);
 report(esmOutPath);
 report(umdOutPath);

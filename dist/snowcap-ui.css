@@ -56,7 +56,7 @@
 .snowcap-cap,
 .snowcap-has-cap > svg.snowcap-cap {
   position: absolute;
-  top: -1.625rem;
+  top: -26px;
   left: 0;
   max-width: none;
   flex-shrink: 0;
@@ -80,7 +80,7 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .snowcap-cap {
-    transform-origin: center 1.625rem;
+    transform-origin: center 26px;
     animation: snowcap-cap-enter 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 }
