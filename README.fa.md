@@ -37,6 +37,9 @@
 
 ### ۱. استفاده مستقیم با HTML / CDN
 
+تگ‌های `<link>` و `<script>` را داخل `<head>` صفحه (یا دقیقاً قبل از `</body>`) قرار دهید.  
+به هر دکمه‌ای که می‌خواهید برف بگیرد فقط ویژگی `data-snowcap` را اضافه کنید — یا در گزینه `targets`، نام کلاس دکمه‌های سایت خودتان را جای `.btn-primary` بنویسید.
+
 <div dir="ltr">
 
 ```html
@@ -60,6 +63,66 @@
 ```
 
 </div>
+
+<details>
+<summary>تست در ۳۰ ثانیه (فایل کامل و آماده <code>test.html</code>)</summary>
+
+کد زیر را در یک فایل با نام `test.html` ذخیره کنید و با دابل‌کلیک داخل مرورگر باز کنید:
+
+<div dir="ltr">
+
+```html
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>snowcap-ui demo</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/sinasamipour/snowcap-ui@v1.0.0/dist/snowcap-ui.css">
+  <script src="https://cdn.jsdelivr.net/gh/sinasamipour/snowcap-ui@v1.0.0/dist/snowcap-ui.umd.js" defer></script>
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: #141210;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+    .btn-primary {
+      padding: 0.9rem 2rem;
+      border: 0;
+      border-radius: 1.25rem;
+      background: #ff5e49;
+      color: #141210;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <button class="btn-primary" data-snowcap>شروع کنید</button>
+
+  <script>
+    window.addEventListener('DOMContentLoaded', () => {
+      SnowcapUI.init({
+        targets: '[data-snowcap], .btn-primary',
+        exclude: '[role="dialog"], [data-snowcap-ignore]',
+        labels: {
+          pause: 'توقف افکت برف',
+          play: 'روشن کردن افکت برف'
+        }
+      });
+    });
+  </script>
+</body>
+</html>
+```
+
+</div>
+
+</details>
 
 ### ۲. نصب با npm / ESM
 
@@ -105,34 +168,40 @@ export function SnowLayer() {
 
 ### ۴. استفاده در وردپرس
 
+این کد PHP را داخل فایل `functions.php` قالب فعال/فرزند (یا افزونه **Code Snippets**) قرار دهید. به‌صورت مستقیم از CDN بارگذاری می‌شود و هیچ نیازی به آپلود فایل نیست:
+
 <div dir="ltr">
 
 ```php
-wp_enqueue_style(
-	'snowcap-ui',
-	get_template_directory_uri() . '/assets/css/snowcap-ui.css',
-	array(),
-	'1.0.0'
-);
+add_action( 'wp_enqueue_scripts', function () {
+	wp_enqueue_style(
+		'snowcap-ui',
+		'https://cdn.jsdelivr.net/gh/sinasamipour/snowcap-ui@v1.0.0/dist/snowcap-ui.css',
+		array(),
+		'1.0.0'
+	);
 
-wp_enqueue_script(
-	'snowcap-ui',
-	get_template_directory_uri() . '/assets/js/snowcap-ui.umd.js',
-	array(),
-	'1.0.0',
-	array(
-		'in_footer' => true,
-		'strategy'  => 'defer',
-	)
-);
+	wp_enqueue_script(
+		'snowcap-ui',
+		'https://cdn.jsdelivr.net/gh/sinasamipour/snowcap-ui@v1.0.0/dist/snowcap-ui.umd.js',
+		array(),
+		'1.0.0',
+		array(
+			'in_footer' => true,
+			'strategy'  => 'defer',
+		)
+	);
 
-wp_add_inline_script(
-	'snowcap-ui',
-	"window.addEventListener('DOMContentLoaded', function () { SnowcapUI.init({ targets: '[data-snowcap], .btn-primary' }); });"
-);
+	wp_add_inline_script(
+		'snowcap-ui',
+		"window.addEventListener('DOMContentLoaded', function () { SnowcapUI.init({ targets: '[data-snowcap], .btn-primary', labels: { pause: 'توقف برف', play: 'ادامه برف' } }); });"
+	);
+} );
 ```
 
 </div>
+
+> **اگر می‌خواهید فایل‌ها روی هاست خودتان باشند (self-host):** فایل‌های `snowcap-ui.css` و `snowcap-ui.umd.js` را از [Release نسخه v1.0.0](https://github.com/sinasamipour/snowcap-ui/releases/tag/v1.0.0) دانلود و داخل پوشه `/assets/` قالب آپلود کنید، سپس لینک‌های CDN بالا را با `get_template_directory_uri() . '/assets/...'` جایگزین کنید.
 
 ---
 

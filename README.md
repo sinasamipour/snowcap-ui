@@ -35,6 +35,9 @@
 
 ### 1. HTML / CDN
 
+Put the `<link>` and `<script>` tags inside your page's `<head>` (or right before `</body>`).  
+Add `data-snowcap` to any button you want covered in snow — or replace `.btn-primary` in `targets` with your own button class.
+
 ```html
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/sinasamipour/snowcap-ui@v1.0.0/dist/snowcap-ui.css">
 <script src="https://cdn.jsdelivr.net/gh/sinasamipour/snowcap-ui@v1.0.0/dist/snowcap-ui.umd.js" defer></script>
@@ -50,6 +53,58 @@
   });
 </script>
 ```
+
+<details>
+<summary>Try it in 30 seconds (complete copy-paste <code>test.html</code>)</summary>
+
+Save the code below as `test.html` and double-click it to open in your browser:
+
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>snowcap-ui demo</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/sinasamipour/snowcap-ui@v1.0.0/dist/snowcap-ui.css">
+  <script src="https://cdn.jsdelivr.net/gh/sinasamipour/snowcap-ui@v1.0.0/dist/snowcap-ui.umd.js" defer></script>
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: #141210;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+    .btn-primary {
+      padding: 0.9rem 2rem;
+      border: 0;
+      border-radius: 1.25rem;
+      background: #ff5e49;
+      color: #141210;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <button class="btn-primary" data-snowcap>Get Started</button>
+
+  <script>
+    window.addEventListener('DOMContentLoaded', () => {
+      SnowcapUI.init({
+        targets: '[data-snowcap], .btn-primary',
+        exclude: '[role="dialog"], [data-snowcap-ignore]'
+      });
+    });
+  </script>
+</body>
+</html>
+```
+
+</details>
 
 ### 2. npm / ESM
 
@@ -89,30 +144,36 @@ export function SnowLayer() {
 
 ### 4. WordPress
 
+Paste this snippet into your active/child theme's `functions.php` file (or into a snippet plugin such as **Code Snippets**). It loads straight from CDN — no file upload required.
+
 ```php
-wp_enqueue_style(
-	'snowcap-ui',
-	get_template_directory_uri() . '/assets/css/snowcap-ui.css',
-	array(),
-	'1.0.0'
-);
+add_action( 'wp_enqueue_scripts', function () {
+	wp_enqueue_style(
+		'snowcap-ui',
+		'https://cdn.jsdelivr.net/gh/sinasamipour/snowcap-ui@v1.0.0/dist/snowcap-ui.css',
+		array(),
+		'1.0.0'
+	);
 
-wp_enqueue_script(
-	'snowcap-ui',
-	get_template_directory_uri() . '/assets/js/snowcap-ui.umd.js',
-	array(),
-	'1.0.0',
-	array(
-		'in_footer' => true,
-		'strategy'  => 'defer',
-	)
-);
+	wp_enqueue_script(
+		'snowcap-ui',
+		'https://cdn.jsdelivr.net/gh/sinasamipour/snowcap-ui@v1.0.0/dist/snowcap-ui.umd.js',
+		array(),
+		'1.0.0',
+		array(
+			'in_footer' => true,
+			'strategy'  => 'defer',
+		)
+	);
 
-wp_add_inline_script(
-	'snowcap-ui',
-	"window.addEventListener('DOMContentLoaded', function () { SnowcapUI.init({ targets: '[data-snowcap], .btn-primary' }); });"
-);
+	wp_add_inline_script(
+		'snowcap-ui',
+		"window.addEventListener('DOMContentLoaded', function () { SnowcapUI.init({ targets: '[data-snowcap], .btn-primary' }); });"
+	);
+} );
 ```
+
+> **Want to self-host?** Download `snowcap-ui.css` and `snowcap-ui.umd.js` from the [v1.0.0 Release](https://github.com/sinasamipour/snowcap-ui/releases/tag/v1.0.0), upload them to your theme's `/assets/` folder, and replace the CDN URLs with `get_template_directory_uri() . '/assets/...'`.
 
 ---
 
